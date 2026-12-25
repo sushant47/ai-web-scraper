@@ -1,0 +1,48 @@
+<div class="container">
+  <header class="header">
+    <h1>AI Web Scraper &amp; Summarizer</h1>
+    <p>Paste any webpage URL below to scrape its text and generate an AI summary.</p>
+  </header>
+
+  <form (ngSubmit)="onSummarize()" class="search-form">
+    <input
+      type="url"
+      name="url"
+      placeholder="https://example.com/article"
+      [(ngModel)]="url"
+      [disabled]="loading()"
+      required
+      class="url-input"
+    />
+    <button type="submit" [disabled]="loading()" class="submit-btn">
+      {{ loading() ? 'Loading...' : 'Summarize' }}
+    </button>
+  </form>
+
+  @if (loading()) {
+    <div class="status-card loading" role="status" aria-live="polite">
+      <div class="spinner"></div>
+      <p>Loading... Scraping webpage and generating summary.</p>
+    </div>
+  }
+
+  @if (error()) {
+    <div class="status-card error" role="alert">
+      <strong>Error:</strong> {{ error() }}
+    </div>
+  }
+
+  @if (result(); as data) {
+    <main class="result-card">
+      <div class="result-header">
+        <h2>{{ data.title }}</h2>
+        <a [href]="data.url" target="_blank" rel="noopener noreferrer">{{ data.url }}</a>
+      </div>
+      <div class="summary-content">
+        @for (line of summaryLines(data.summary); track $index) {
+          <p>{{ line }}</p>
+        }
+      </div>
+    </main>
+  }
+</div>
